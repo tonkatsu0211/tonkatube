@@ -195,7 +195,7 @@ router.get("/s", async (req, res) => {
 
   try {
       const results = await search(query, page, 50);
-      console.dir(results, { depth: null });
+      //console.dir(results, { depth: null });
       res.render("tube/search.ejs", {
           res: results,
           query,
