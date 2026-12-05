@@ -44,17 +44,34 @@ async function search(q, p = 1, limit = 50) {
   await setClient();
 
   try {
-      let res = await client.search(q, { type: "all", limit });
-      
-      for (let i = 1; i < p; i++) {
-          if (!res.has_continuation) break;
-          res = await res.getContinuation();
-      }
-      //fs.writeFileSync(JPath, JSON.stringify(res, null, 2));
-      return { results: res.results };
+    let res = await client.search(q, {
+      type: "all",
+      sort_by: "relevance"
+    });
+
+    for (let i = 1; i < p; i++) {
+      if (!res.has_continuation) break;
+      res = await res.getContinuation();
+    }
+
+    console.log("[Search] results:", res.results.length);
+    console.log("[Search] videos:", res.videos.length);
+    console.log("[Search] channels:", res.channels.length);
+    console.log("[Search] playlists:", res.playlists.length);
+
+    console.log(
+      "[Search] types:",
+      res.results.map(item => ({
+        type: item.type,
+        constructor: item.constructor?.name,
+        title: item.title?.text || item.title || ""
+      }))
+    );
+
+    return { results: res.results };
   } catch (err) {
-      console.error("検索失敗:", err);
-      return { results: [] };
+    console.error("検索失敗:", err);
+    return { results: [] };
   }
 }
 
