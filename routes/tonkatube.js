@@ -243,7 +243,7 @@ router.get(["/c/:id", "/channel/:id"], async (req, res) => {
     } else {
       url = id;
     }
-    console.log(`url: ${url}`);
+    //console.log(`url: ${url}`);
     const data = await getChannel(req.params.id, "");
     const TVData = await getChannel(req.params.id, "TV");
     const about = await data.channel.getAbout();
