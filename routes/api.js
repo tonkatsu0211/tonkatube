@@ -28,7 +28,7 @@ router.get("/updatevideoinfo/:id", async (req, res) => {
         "",
       videoId
     };
-    console.dir(videoInfo);
+    //console.dir(videoInfo);
     console.time("send");
     res.json(videoInfo)
     console.timeEnd("send");
