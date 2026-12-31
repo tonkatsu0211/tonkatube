@@ -16,6 +16,8 @@ import {
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { fileURLToPath } from "url";
+import connectPgSimple from "connect-pg-simple";
+import { Pool } from "pg";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,6 +25,17 @@ const logPath = path.join(__dirname, "logs", "access.log");
 
 let app = express();
 let client = null;
+
+const sessionPool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 5,
+});
+
+sessionPool.on("error", (err) => {
+  console.error("[Session DB]", err);
+});
+
+const PgSession = connectPgSimple(session);
 
 app.use(compression());
 app.use(express.static(__dirname + "/public"));
@@ -53,16 +66,21 @@ app.use((req, res, next) => {
 
 app.use(
   session({
-    secret: "keyboard cat",
+    store: new PgSession({
+      pool: sessionPool,
+      tableName: "session",
+      createTableIfMissing: true,
+    }),
+    secret: process.env.SESSION_SECRET,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
     cookie: {
       secure: true,
       sameSite: "none",
     },
   })
 );
- 
+
 /*app.use((req, res, next) => {
   if (!req.get("host").includes("vercel") && !req.get("host").includes("railway") && !req.get("host").includes("rwm2rj")) return res.redirect(`https://tonkatube-2.vercel.app${req.url}`);
   next();
